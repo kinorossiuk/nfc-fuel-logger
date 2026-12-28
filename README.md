@@ -12,14 +12,33 @@
 
 스티커에는 내 봇의 대화창을 여는 **링크 한 개**를 저장합니다. NFC Tools가 이 링크를 휴대폰이 읽을 수 있는 표준 형식(NDEF)의 URI 레코드로 기록합니다.
 
+- 이미 잘 작동하는 스티커가 있다면 [원본을 새 스티커에 복제](#기존-주유-스티커-복제하기)하세요.
+- 원본이 없거나 다른 봇을 쓰려면 [내 봇의 링크를 만들고](#내-봇의-링크-만들기) [NFC Tools에 붙여 넣으세요](#nfc-tools로-링크-쓰기).
+
 ### 준비물
 
 - **쓰기 가능한 빈 NFC 스티커 한 장**을 준비합니다. NDEF 형식을 지원하는 [NTAG213(144바이트)](https://www.wakdev.com/en/knowledge-base/nfc-basics/choosing-the-right-nfc-chip.html)이면 충분합니다. 금속에 붙일 때는 금속 부착용(Anti-Metal) 제품을 고르세요.
 - **NFC 읽기·쓰기를 지원하는 휴대폰**에 Telegram과 NFC Tools([Android](https://www.wakdev.com/en/apps/nfc-tools-android.html) · [iOS](https://www.wakdev.com/en/apps/nfc-tools-ios.html))를 설치합니다. 갤럭시는 **설정 → 연결 → NFC 및 비접촉 결제**에서 NFC를 켜고, **NFC 태그 읽기/쓰기** 항목이 있으면 함께 켭니다.
 
+### 기존 주유 스티커 복제하기
+
+**원본 A 읽기 → A 떼기 → 빈 스티커 B에 쓰기** 순서입니다. 기존 봇과 시트를 그대로 사용하며, 스티커를 복제해도 시트에 주유 기록이 추가되지는 않습니다.
+
+1. **두 장을 구분합니다.** NFC Tools의 **읽기(Read)** 탭에서 한 장씩 확인합니다. A에는 내 봇으로 연결되는 `https://t.me/…?text=…` URL 한 개가 있어야 합니다. B는 쓰기 가능한 빈 스티커여야 합니다. 두 장을 모두 휴대폰에서 떼세요.
+2. **복사 메뉴를 엽니다.** Android는 [기타(Other) → 태그 복사(Copy tag)](https://www.wakdev.com/contents/apps/nfctools/max/nfc-tools-05.png)를 누릅니다. iPhone은 [첫 화면의 Other](https://www.wakdev.com/contents/apps/nfctools/ios/capt/max/img01.png)에서 [Copy Tag](https://www.wakdev.com/en/apps/nfc-tools-ios/release-notes.html)를 선택합니다.
+3. **원본을 읽으라는 안내가 뜨면 A만 댑니다.** 1번에서 이미 읽었어도 복사 메뉴에서 다시 읽어야 합니다. 읽기가 끝나면 A를 떼어 따로 둡니다.
+4. **다음 태그에 쓰라는 안내가 뜨면 B만 댑니다.** 쓰기 대상의 내용은 덮어써질 수 있으므로 순서가 헷갈리면 취소하고 2번부터 다시 시작하세요. 완료 메시지가 뜰 때까지 B를 움직이지 마세요.
+5. **B를 확인합니다.** 읽기 탭에서 B의 URL이 A와 같은지 확인합니다. 두 스티커의 [일련번호(UID)](https://www.wakdev.com/en/knowledge-base/nfc-chips/nxp-ntag213.html)는 달라도 정상입니다. 이어서 [B로 Telegram 입력창을 확인](#붙이기-전에-확인하기)하세요.
+
+**복사 메뉴가 없거나 원본이 손상됐다면** [같은 봇의 링크를 만들어](#내-봇의-링크-만들기) B에 쓰면 됩니다. 원본에 다른 레코드도 들어 있다면 이 방법으로 주유 링크만 옮기세요.
+
+**봇을 바꾸려면** 아래 예시의 사용자 이름만 바꿔 쓰세요. [Android Pro](https://play.google.com/store/apps/details?id=com.wakdev.nfctools.pro&hl=ko) 등 가져오기 기능이 있는 버전에서는 [쓰기 → 추가 옵션(More options)](https://www.wakdev.com/contents/apps/nfctools/max/nfc-tools-03.png)에서 [기존 태그 가져오기(Import from an existing NFC tag)](https://www.wakdev.com/en/knowledge-base/troubleshooting/frequently-asked-question.html)를 선택해도 됩니다. A를 읽고 떼어 낸 뒤, 쓰기 목록에서 URL의 봇 이름을 수정하고 **쓰기** 버튼을 눌러 B에 기록하세요.
+
 ### 내 봇의 링크 만들기
 
-[BotFather](https://t.me/BotFather)에서 `/newbot`으로 전용 봇을 만들고, 만든 봇과의 개인 대화에서 **시작**을 누릅니다. 아래 주소를 복사해 `example_fuel_bot` 부분만 내 봇의 **사용자 이름**으로 바꾸세요. 앞의 `@`는 뺍니다. **봇 토큰은 스티커에 쓰지 마세요.**
+기존 주유 봇이 있으면 그 봇의 사용자 이름을 사용합니다. 처음이라면 [BotFather](https://t.me/BotFather)에서 `/newbot`으로 전용 봇을 만들고, 만든 봇과의 개인 대화에서 **시작**을 누릅니다.
+
+아래 주소를 복사해 `example_fuel_bot` 부분만 내 봇의 **사용자 이름**으로 바꾸세요. 앞의 `@`는 뺍니다. **봇 토큰은 스티커에 쓰지 마세요.**
 
 ```text
 https://t.me/example_fuel_bot?text=%EC%A3%BC%EC%9C%A0%EC%99%84%EB%A3%8C
@@ -35,17 +54,24 @@ python3 fuel.py link example_fuel_bot
 
 ### NFC Tools로 링크 쓰기
 
-1. NFC Tools의 **읽기(Read)** 탭에서 스티커를 스캔합니다. 빈 태그이고 쓰기가 가능한지 확인한 뒤 휴대폰에서 떼세요.
+1. **읽기(Read)** 탭에서 새 스티커가 비어 있고 쓰기 가능한지 확인한 뒤 휴대폰에서 뗍니다.
 2. **쓰기(Write) → 레코드 추가(Add a record) → URL / URI**를 선택합니다. **텍스트**를 선택하면 링크가 일반 글자로 저장됩니다.
-3. 앞부분을 `https://`로 선택했다면 **`t.me/`부터 끝까지** 붙여 넣습니다. 주소 입력란이 하나뿐이면 전체 주소를 붙여 넣습니다. `https://`가 한 번만 들어갔는지 확인한 뒤 **확인(OK)** 버튼을 누르세요.
-4. 목록에 내 봇의 URL 한 개만 있는지 확인하고 **쓰기(Write / … Bytes)** 버튼을 누릅니다. 휴대폰 뒷면의 NFC 안테나 부분을 스티커에 대고 완료 메시지가 뜰 때까지 움직이지 마세요.
+3. [주소 입력 화면](https://www.wakdev.com/contents/apps/articles/nfc-tools-write-url-en-3.png)에서 앞칸을 `https://`로 선택하고, **뒷칸에 아래 한 줄을 복사**해 `example_fuel_bot`만 내 봇의 사용자 이름으로 바꿉니다.
+
+   ```text
+   t.me/example_fuel_bot?text=%EC%A3%BC%EC%9C%A0%EC%99%84%EB%A3%8C
+   ```
+
+   접두사를 고르는 칸이 없으면 [위의 전체 주소](#내-봇의-링크-만들기)를 사용합니다. 완성된 주소는 `https://t.me/`로 시작해야 합니다. `?text=` 뒤의 값은 그대로 두세요.
+
+4. **확인(OK)** 버튼을 누르고 쓰기 목록에 내 봇의 URL 한 개만 있는지 확인합니다. **쓰기(Write / … Bytes)** 버튼을 누른 뒤 휴대폰 뒷면의 NFC 안테나 부분을 새 스티커에 대고 완료 메시지가 뜰 때까지 기다립니다.
 
 [NFC Tools 공식 화면 안내](https://www.wakdev.com/en/knowledge-base/how-to-guides/how-to-write-a-link-url-on-an-nfc-chip.html)에서 버튼 위치를 볼 수 있습니다. [태그 잠금](https://www.wakdev.com/en/knowledge-base/videos/how-to-protect-your-nfc-tags.html)은 되돌릴 수 없으므로 선택하지 마세요.
 
 ### 붙이기 전에 확인하기
 
 1. **읽기** 탭에서 다시 스캔해 URL이 하나이고 내 봇 이름과 `?text=` 뒤의 내용이 보이는지 확인합니다.
-2. NFC Tools를 닫고 화면 잠금을 푼 상태에서 스티커를 다시 읽습니다. 링크 알림이 뜨면 눌러 Telegram으로 엽니다. 내 봇 입력창에 **`주유완료`만** 뜨면 성공입니다.
+2. Telegram에 남은 초안을 비우고 대화 목록으로 돌아갑니다. NFC Tools를 닫고 화면 잠금을 푼 상태에서 **새 스티커만** 다시 읽습니다. 링크 알림이 뜨면 눌러 Telegram으로 엽니다. 내 봇 입력창에 **`주유완료`만** 뜨면 성공입니다. 전송하지 않아도 확인할 수 있습니다.
 3. 차량의 센터 콘솔처럼 휴대폰을 대기 쉬운 평평한 곳에서 한 번 더 시험한 뒤 부착합니다. 주행거리가 바뀌어도 스티커를 다시 쓸 필요가 없습니다.
 
 | 증상 | 확인할 내용 |
