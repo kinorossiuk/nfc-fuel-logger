@@ -10,29 +10,18 @@
 
 ## 1. 주유용 NFC 스티커 만들기
 
-스티커에는 내 봇의 대화창을 여는 **링크 한 개**를 저장합니다. NFC Tools가 이 링크를 휴대폰이 읽을 수 있는 표준 형식(NDEF)의 URI 레코드로 기록합니다.
+NFC Tools에 미리 등록할 값은 **Telegram 입력창에 `주유완료`를 채우는 URL 한 개**입니다. 이 URL에 이름을 붙여 **태그 프로필**로 저장하면, 나중에 원본 스티커 없이도 불러와 새 스티커에 쓸 수 있습니다.
 
-- 이미 잘 작동하는 스티커가 있다면 [원본을 새 스티커에 복제](#기존-주유-스티커-복제하기)하세요.
-- 원본이 없거나 다른 봇을 쓰려면 [내 봇의 링크를 만들고](#내-봇의-링크-만들기) [NFC Tools에 붙여 넣으세요](#nfc-tools로-링크-쓰기).
+- 처음이라면 [내 봇의 링크 만들기](#내-봇의-링크-만들기) → [쓰기 목록에 URL 추가](#nfc-tools로-링크-쓰기) → [프로필 저장](#주유-프로필-저장하기) 순서로 진행하세요.
+- 이미 등록했다면 [저장한 프로필 불러오기](#저장한-프로필-불러오기)부터 시작하세요.
+- 실물 스티커가 있고 같은 스티커를 한 장 더 만들려면 [기존 주유 스티커 복제하기](#기존-주유-스티커-복제하기)를 보세요.
+
+**자동화는 어디서 실행되나요?** [fuel.py](fuel.py)는 링크를 만듭니다. NFC Tools의 **쓰기(Write)** 탭에서 이 링크를 표준 NFC 형식(NDEF)으로 스티커에 기록합니다. 스티커를 읽고 Telegram에서 메시지를 보내면 컴퓨터에서 실행 중인 [bot.py](bot.py)가 거리를 계산해 시트에 저장합니다. Python 파일을 앱에 가져오거나 [작업(Tasks)](https://www.wakdev.com/en/knowledge-base/troubleshooting/frequently-asked-question.html)을 등록할 필요가 없습니다.
 
 ### 준비물
 
 - **쓰기 가능한 빈 NFC 스티커 한 장**을 준비합니다. NDEF 형식을 지원하는 [NTAG213(144바이트)](https://www.wakdev.com/en/knowledge-base/nfc-basics/choosing-the-right-nfc-chip.html)이면 충분합니다. 금속에 붙일 때는 금속 부착용(Anti-Metal) 제품을 고르세요.
 - **NFC 읽기·쓰기를 지원하는 휴대폰**에 Telegram과 NFC Tools([Android](https://www.wakdev.com/en/apps/nfc-tools-android.html) · [iOS](https://www.wakdev.com/en/apps/nfc-tools-ios.html))를 설치합니다. 갤럭시는 **설정 → 연결 → NFC 및 비접촉 결제**에서 NFC를 켜고, **NFC 태그 읽기/쓰기** 항목이 있으면 함께 켭니다.
-
-### 기존 주유 스티커 복제하기
-
-**원본 A 읽기 → A 떼기 → 빈 스티커 B에 쓰기** 순서입니다. 기존 봇과 시트를 그대로 사용하며, 스티커를 복제해도 시트에 주유 기록이 추가되지는 않습니다.
-
-1. **두 장을 구분합니다.** NFC Tools의 **읽기(Read)** 탭에서 한 장씩 확인합니다. A에는 내 봇으로 연결되는 `https://t.me/…?text=…` URL 한 개가 있어야 합니다. B는 쓰기 가능한 빈 스티커여야 합니다. 두 장을 모두 휴대폰에서 떼세요.
-2. **복사 메뉴를 엽니다.** Android는 [기타(Other) → 태그 복사(Copy tag)](https://www.wakdev.com/contents/apps/nfctools/max/nfc-tools-05.png)를 누릅니다. iPhone은 [첫 화면의 Other](https://www.wakdev.com/contents/apps/nfctools/ios/capt/max/img01.png)에서 [Copy Tag](https://www.wakdev.com/en/apps/nfc-tools-ios/release-notes.html)를 선택합니다.
-3. **원본을 읽으라는 안내가 뜨면 A만 댑니다.** 1번에서 이미 읽었어도 복사 메뉴에서 다시 읽어야 합니다. 읽기가 끝나면 A를 떼어 따로 둡니다.
-4. **다음 태그에 쓰라는 안내가 뜨면 B만 댑니다.** 쓰기 대상의 내용은 덮어써질 수 있으므로 순서가 헷갈리면 취소하고 2번부터 다시 시작하세요. 완료 메시지가 뜰 때까지 B를 움직이지 마세요.
-5. **B를 확인합니다.** 읽기 탭에서 B의 URL이 A와 같은지 확인합니다. 두 스티커의 [일련번호(UID)](https://www.wakdev.com/en/knowledge-base/nfc-chips/nxp-ntag213.html)는 달라도 정상입니다. 이어서 [B로 Telegram 입력창을 확인](#붙이기-전에-확인하기)하세요.
-
-**복사 메뉴가 없거나 원본이 손상됐다면** [같은 봇의 링크를 만들어](#내-봇의-링크-만들기) B에 쓰면 됩니다. 원본에 다른 레코드도 들어 있다면 이 방법으로 주유 링크만 옮기세요.
-
-**봇을 바꾸려면** 아래 예시의 사용자 이름만 바꿔 쓰세요. [Android Pro](https://play.google.com/store/apps/details?id=com.wakdev.nfctools.pro&hl=ko) 등 가져오기 기능이 있는 버전에서는 [쓰기 → 추가 옵션(More options)](https://www.wakdev.com/contents/apps/nfctools/max/nfc-tools-03.png)에서 [기존 태그 가져오기(Import from an existing NFC tag)](https://www.wakdev.com/en/knowledge-base/troubleshooting/frequently-asked-question.html)를 선택해도 됩니다. A를 읽고 떼어 낸 뒤, 쓰기 목록에서 URL의 봇 이름을 수정하고 **쓰기** 버튼을 눌러 B에 기록하세요.
 
 ### 내 봇의 링크 만들기
 
@@ -54,9 +43,8 @@ python3 fuel.py link example_fuel_bot
 
 ### NFC Tools로 링크 쓰기
 
-1. **읽기(Read)** 탭에서 새 스티커가 비어 있고 쓰기 가능한지 확인한 뒤 휴대폰에서 뗍니다.
-2. **쓰기(Write) → 레코드 추가(Add a record) → URL / URI**를 선택합니다. **텍스트**를 선택하면 링크가 일반 글자로 저장됩니다.
-3. [주소 입력 화면](https://www.wakdev.com/contents/apps/articles/nfc-tools-write-url-en-3.png)에서 앞칸을 `https://`로 선택하고, **뒷칸에 아래 한 줄을 복사**해 `example_fuel_bot`만 내 봇의 사용자 이름으로 바꿉니다.
+1. **쓰기(Write) → 레코드 추가(Add a record) → URL / URI**를 선택합니다. **텍스트**를 선택하면 링크가 일반 글자로 저장됩니다.
+2. [주소 입력 화면](https://www.wakdev.com/contents/apps/articles/nfc-tools-write-url-en-3.png)에서 앞칸을 `https://`로 선택하고, **뒷칸에 아래 한 줄을 복사**해 `example_fuel_bot`만 내 봇의 사용자 이름으로 바꿉니다.
 
    ```text
    t.me/example_fuel_bot?text=%EC%A3%BC%EC%9C%A0%EC%99%84%EB%A3%8C
@@ -64,9 +52,48 @@ python3 fuel.py link example_fuel_bot
 
    접두사를 고르는 칸이 없으면 [위의 전체 주소](#내-봇의-링크-만들기)를 사용합니다. 완성된 주소는 `https://t.me/`로 시작해야 합니다. `?text=` 뒤의 값은 그대로 두세요.
 
-4. **확인(OK)** 버튼을 누르고 쓰기 목록에 내 봇의 URL 한 개만 있는지 확인합니다. **쓰기(Write / … Bytes)** 버튼을 누른 뒤 휴대폰 뒷면의 NFC 안테나 부분을 새 스티커에 대고 완료 메시지가 뜰 때까지 기다립니다.
+3. **확인(OK)** 버튼을 누르면 쓰기 목록에 URL이 추가됩니다. 내 봇의 URL 한 개만 있는지 확인하세요. 이 시점에는 스티커에 아무것도 쓰지 않았습니다.
+4. 다음에도 쓰려면 아래에서 프로필로 저장하세요. 한 번만 쓰거나 저장 메뉴가 없으면 [스티커에 기록하기](#스티커에-기록하기)로 바로 이동하세요.
+
+### 주유 프로필 저장하기
+
+[Android NFC Tools Pro Edition](https://www.wakdev.com/en/apps/other-apps/nfc-tools-pro-edition.html) 기준입니다. 처음 한 번은 본인 봇 주소로 휴대폰에 프로필을 만듭니다. 이때는 실물 스티커가 없어도 됩니다.
+
+1. **쓰기(Write)** 탭에 내 봇의 URL 한 개만 있는지 확인합니다. 기존 스티커에서 링크를 가져오려면 빈 쓰기 목록에서 **추가 옵션(More options)** → [태그에서 레코드 가져오기(Import records from tag)](https://www.wakdev.com/contents/apps/nfctoolspro/max/nfctoolspro-06.png)를 선택해 원본을 읽고 떼세요. 다른 봇을 쓰려면 URL에서 사용자 이름을 수정합니다.
+2. [쓰기 → 추가 옵션](https://www.wakdev.com/contents/apps/nfctools/max/nfc-tools-03.png)에서 **태그 프로필 저장(Save a tag profile)** 메뉴를 선택합니다.
+3. 이름을 `주유완료`로 입력하고 저장합니다. **추가 옵션 → 프로필 관리(Manage tag profiles)** 목록에 `주유완료`가 보이면 등록된 것입니다. 프로필 이름은 앱에서 찾을 때 쓰고, Telegram에 채워지는 문구는 URL의 `?text=` 값이 결정합니다.
+
+[Android 프로필 메뉴 화면](https://www.wakdev.com/contents/apps/nfctoolspro/max/nfctoolspro-04.png) · [iPhone 저장·불러오기 화면](https://www.wakdev.com/contents/newsletters/files/0fdf058d-4eb0-4c32-bdb0-76550a866f93.png)
+
+### 저장한 프로필 불러오기
+
+1. NFC Tools를 다시 열어 **쓰기(Write)** 탭을 확인합니다. 내 봇의 URL 한 개만 남아 있으면 [바로 스티커에 기록](#스티커에-기록하기)해도 됩니다. 다른 내용이 남아 있으면 필요한 항목을 먼저 저장하고 **추가 옵션 → 쓰기 목록 비우기(Clear record list)** 메뉴로 현재 목록을 비웁니다.
+2. **쓰기(Write) → 추가 옵션(More options) → 프로필 불러오기(Load from a tag profile)** 메뉴에서 `주유완료`를 선택합니다.
+3. 쓰기 목록에 **내 봇의 URL 한 개**가 다시 나타나면 불러오기가 끝났습니다. 봇 사용자 이름과 `?text=` 뒤의 값을 확인한 다음 [스티커에 기록](#스티커에-기록하기)하세요.
+
+- **휴대폰을 바꿨다면** 이전 기기의 추가 옵션에서 `Export all tag profiles`로 내보낸 파일을 새 기기로 옮깁니다. 새 기기의 `Import tag profiles`로 파일을 가져온 뒤 위 순서대로 `주유완료`를 불러옵니다. 백업에는 다른 프로필도 들어갈 수 있으므로 공개 저장소에 올리지 마세요.
+- **iPhone**에서는 [쓰기 → 추가 옵션](https://www.wakdev.com/contents/newsletters/20191113.html)에서 `Save`로 저장하고 `Load`로 불러옵니다. 앱 버전에 따라 메뉴 이름은 다를 수 있습니다.
+- **프로필 메뉴가 없다면** 내 봇의 전체 URL을 메모에 보관하고 필요할 때 [쓰기 목록에 다시 추가](#nfc-tools로-링크-쓰기)하세요.
+
+### 스티커에 기록하기
+
+1. **읽기(Read)** 탭에서 새 스티커가 비어 있고 쓰기 가능한지 확인한 뒤 휴대폰에서 뗍니다.
+2. **쓰기(Write)** 탭에 내 봇의 URL 한 개만 있는지 확인하고 **쓰기(Write / … Bytes)** 버튼을 누릅니다.
+3. 휴대폰 뒷면의 NFC 안테나 부분을 새 스티커에 대고 완료 메시지가 뜰 때까지 기다립니다. [동작 확인](#붙이기-전에-확인하기)까지 끝나면 이후 주유할 때는 스티커만 읽으면 됩니다. 매번 프로필을 불러올 필요가 없습니다.
 
 [NFC Tools 공식 화면 안내](https://www.wakdev.com/en/knowledge-base/how-to-guides/how-to-write-a-link-url-on-an-nfc-chip.html)에서 버튼 위치를 볼 수 있습니다. [태그 잠금](https://www.wakdev.com/en/knowledge-base/videos/how-to-protect-your-nfc-tags.html)은 되돌릴 수 없으므로 선택하지 마세요.
+
+### 기존 주유 스티커 복제하기
+
+**원본 A 읽기 → A 떼기 → 빈 스티커 B에 쓰기** 순서입니다. 기존 봇과 시트를 그대로 사용하며, 스티커를 복제해도 시트에 주유 기록이 추가되지는 않습니다.
+
+1. **두 장을 구분합니다.** NFC Tools의 **읽기(Read)** 탭에서 한 장씩 확인합니다. A에는 내 봇으로 연결되는 `https://t.me/…?text=…` URL 한 개가 있어야 합니다. B는 쓰기 가능한 빈 스티커여야 합니다. 두 장을 모두 휴대폰에서 떼세요.
+2. **복사 메뉴를 엽니다.** Android는 [기타(Other) → 태그 복사(Copy tag)](https://www.wakdev.com/contents/apps/nfctools/max/nfc-tools-05.png)를 누릅니다. iPhone은 [첫 화면의 Other](https://www.wakdev.com/contents/apps/nfctools/ios/capt/max/img01.png)에서 [Copy Tag](https://www.wakdev.com/en/apps/nfc-tools-ios/release-notes.html)를 선택합니다.
+3. **원본을 읽으라는 안내가 뜨면 A만 댑니다.** 1번에서 이미 읽었어도 복사 메뉴에서 다시 읽어야 합니다. 읽기가 끝나면 A를 떼어 따로 둡니다.
+4. **다음 태그에 쓰라는 안내가 뜨면 B만 댑니다.** 쓰기 대상의 내용은 덮어써질 수 있으므로 순서가 헷갈리면 취소하고 2번부터 다시 시작하세요. 완료 메시지가 뜰 때까지 B를 움직이지 마세요.
+5. **B를 확인합니다.** 읽기 탭에서 B의 URL이 A와 같은지 확인합니다. 두 스티커의 [일련번호(UID)](https://www.wakdev.com/en/knowledge-base/nfc-chips/nxp-ntag213.html)는 달라도 정상입니다. 이어서 [B로 Telegram 입력창을 확인](#붙이기-전에-확인하기)하세요.
+
+**복사 메뉴가 없거나 원본이 손상됐다면** [같은 봇의 링크를 만들어](#내-봇의-링크-만들기) B에 쓰면 됩니다. 원본에 다른 레코드도 들어 있다면 이 방법으로 주유 링크만 옮기세요.
 
 ### 붙이기 전에 확인하기
 
